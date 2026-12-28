@@ -31,7 +31,7 @@ const inOneDay = (): number => Math.floor(Date.now() / 1000) + 24 * 3600;
 
 /**
  * Declares the class if needed, then funds and deploys a new Falcon-512 account of OpenZeppelin.
- * Same steps as in falconAccount.test.ts.
+ * Same steps as in falconAccount.http.test.ts.
  */
 async function deployOzFalconAccount(
   provider: RpcProvider,
