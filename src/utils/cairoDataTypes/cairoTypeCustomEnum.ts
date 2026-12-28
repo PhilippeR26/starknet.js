@@ -1,14 +1,7 @@
 import type { AbiEnum, AllowArray } from '../../types';
 import assert from '../assert';
 import { isCairo1Type } from '../calldata/cairo';
-import {
-  CairoCustomEnum,
-  CairoOption,
-  CairoOptionVariant,
-  CairoResult,
-  CairoResultVariant,
-  type CairoEnumRaw,
-} from '../calldata/enum';
+import { CairoCustomEnum, CairoOption, CairoResult, type CairoEnumRaw } from '../calldata/enum';
 import type { CairoTypeStrategy, VariantType } from '../calldata/parser/cairoTypeStrategy.type';
 import { addCompiledFlag } from '../helpers';
 import { getNext } from '../num';
@@ -91,9 +84,9 @@ export class CairoTypeCustomEnum {
    * — as with the response iterator and with a `CairoTypeCustomEnum` being copied. Anywhere else
    * it is required, the index being the only thing that says which variant a value belongs to.
    *
-   * A {@link CairoOption} or a {@link CairoResult} is turned into its own Cairo type here rather
-   * than through the strategy : the strategy is handed `variant`, and those two would read it as
-   * their own branch instead of as the enum's index.
+   * A {@link CairoOption} or a {@link CairoResult} is built here, and not through the strategy, to
+   * refuse it when the variant has another type. For a variant with no value, `()`, the strategy
+   * would accept it and drop what it holds.
    *
    * `subType` is what makes an enum of enums work. Handed a `CairoCustomEnum`, this constructor
    * unwraps it and calls itself with what was inside; the flag stops that second call from
@@ -168,16 +161,17 @@ export class CairoTypeCustomEnum {
       return;
     }
 
+    // Do not unwrap an option or a result here: its own class does it. Unwrapped twice, a nested
+    // one would lose a level, and Some(None) would be sent as None.
     if (content instanceof CairoOption) {
       assert(
         !isUndefined(variant),
         '"variant" parameter is mandatory when creating a new Cairo custom enum from a CairoOption.'
       );
       this.content = new CairoTypeOption(
-        content.unwrap(),
+        content,
         CairoTypeCustomEnum.getVariantTypes(abiEnum)[variant],
-        strategies,
-        content.isSome() ? CairoOptionVariant.Some : CairoOptionVariant.None
+        strategies
       );
       this.enumVariant = variant;
       return;
@@ -189,10 +183,9 @@ export class CairoTypeCustomEnum {
         '"variant" parameter is mandatory when creating a new Cairo custom enum from a CairoResult.'
       );
       this.content = new CairoTypeResult(
-        content.unwrap(),
+        content,
         CairoTypeCustomEnum.getVariantTypes(abiEnum)[variant],
-        strategies,
-        content.isOk() ? CairoResultVariant.Ok : CairoResultVariant.Err
+        strategies
       );
       this.enumVariant = variant;
       return;
@@ -237,7 +230,7 @@ export class CairoTypeCustomEnum {
     if (!build) {
       throw new Error(`"${elementType}" is not a valid Cairo type`);
     }
-    this.content = build(content, strategies, elementType, variant);
+    this.content = build(content, strategies, elementType);
   }
 
   /**
