@@ -1,3 +1,9 @@
+## [11.14.12](https://github.com/starknet-foundation/starknet.js/compare/v11.14.11...v11.14.12) (2026-12-28)
+
+### Bug Fixes
+
+- **calldata:** keep the length of an empty array held by a CairoCustomEnum ([a19df9d](https://github.com/starknet-foundation/starknet.js/commit/a19df9d142b3c9da3dae6a298edb6a81f15b3b37))
+
 ## [11.14.11](https://github.com/starknet-foundation/starknet.js/compare/v11.14.10...v11.14.11) (2026-12-24)
 
 ### Bug Fixes
