@@ -1,3 +1,9 @@
+## [11.14.13](https://github.com/starknet-foundation/starknet.js/compare/v11.14.12...v11.14.13) (2026-12-28)
+
+### Bug Fixes
+
+- **calldata:** encode the option, result or enum held by a CairoCustomEnum variant ([092274f](https://github.com/starknet-foundation/starknet.js/commit/092274f3a6d7e7fcc2dbae2de173dacef90a1b55))
+
 ## [11.14.12](https://github.com/starknet-foundation/starknet.js/compare/v11.14.11...v11.14.12) (2026-12-28)
 
 ### Bug Fixes
