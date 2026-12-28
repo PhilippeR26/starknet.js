@@ -1,7 +1,7 @@
 # Falcon-512 accounts
 
 Compiled classes of accounts that check Falcon-512 signatures on-chain. Used by
-`__tests__/falconAccount.test.ts`, which declares them (`declareIfNot`) before the tests.
+`__tests__/falconAccount.http.test.ts`, which declares them (`declareIfNot`) before the tests.
 
 ## S2morrow
 
