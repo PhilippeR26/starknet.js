@@ -313,10 +313,9 @@ export class LedgerSigner221<Transport extends Record<any, any> = any>
     for (const call of calls) {
       const calldatas: Uint8Array[] = this.encodeCall(call);
       await this._transporter.send(Number('0x5a'), 3, 5, 0, Buffer.from(calldatas[0]));
-      if (calldatas.length > 1) {
-        calldatas.slice(1).forEach(async (part: Uint8Array) => {
-          await this._transporter.send(Number('0x5a'), 3, 5, 1, Buffer.from(part));
-        });
+      // eslint-disable-next-line no-restricted-syntax
+      for (const part of calldatas.slice(1)) {
+        await this._transporter.send(Number('0x5a'), 3, 5, 1, Buffer.from(part));
       }
       respSign = await this._transporter.send(Number('0x5a'), 3, 5, 2);
     }
