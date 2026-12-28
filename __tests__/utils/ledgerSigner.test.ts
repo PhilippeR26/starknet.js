@@ -43,6 +43,9 @@ class InvokeV3Transport extends Transport {
   /** [P1, P2, number of felts] of each APDU that holds a part of a call */
   readonly callApdus: number[][] = [];
 
+  /** The felts of the last APDU received for each P1 */
+  readonly felts: number[][] = [];
+
   constructor(
     private readonly callP1: number,
     private readonly nbCallApdus: number
@@ -57,6 +60,10 @@ class InvokeV3Transport extends Transport {
       });
       const [, , p1, p2, length] = apdu;
       if (p1 === this.callP1) this.callApdus.push([p1, p2, length / 32]);
+      // An APDU has a header of 5 bytes, then 32 bytes for each felt.
+      // The tests use small felts, so the last byte of each felt is enough.
+      this.felts[p1] = [];
+      for (let i = 5 + 31; i < apdu.length; i += 32) this.felts[p1].push(apdu[i]);
       const isLast = this.callApdus.length === this.nbCallApdus;
       // hash (32 bytes), signature length, r (32 bytes), s (32 bytes), v
       const signed = [
@@ -153,7 +160,7 @@ describe('starknet/ledger', () => {
     expect(getLedgerPathBuffer).toBe(getLedgerPathBuffer111);
   });
 
-  describe('signTxV3 with a call that needs several APDUs', () => {
+  describe('signTxV3', () => {
     const gas = { max_amount: 1n, max_price_per_unit: 1n };
     const details: V3InvocationsSignerDetails = {
       walletAddress: '0x1',
@@ -199,6 +206,26 @@ describe('starknet/ledger', () => {
       ]);
       expect(hash).toBe(7n);
       expect(signature).toMatchObject({ r: 8n, s: 9n });
+    });
+
+    test('LedgerSigner231 sends paymasterData with P1 = 3 and accountDeploymentData with P1 = 4', async () => {
+      const transport = new InvokeV3Transport(6, 3);
+      await new LedgerSigner231(transport, 0).signTxV3(
+        { ...details, paymasterData: [5], accountDeploymentData: [1, 2] },
+        [call]
+      );
+      expect(transport.felts[3]).toEqual([5]);
+      expect(transport.felts[4]).toEqual([1, 2]);
+    });
+
+    test('LedgerSigner221 sends paymasterData with P1 = 2 and accountDeploymentData with P1 = 3', async () => {
+      const transport = new InvokeV3Transport(5, 4);
+      await new LedgerSigner221(transport, 0).signTxV3(
+        { ...details, paymasterData: [5], accountDeploymentData: [1, 2] },
+        [call]
+      );
+      expect(transport.felts[2]).toEqual([5]);
+      expect(transport.felts[3]).toEqual([1, 2]);
     });
   });
 });

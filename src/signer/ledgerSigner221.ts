@@ -298,7 +298,7 @@ export class LedgerSigner221<Transport extends Record<any, any> = any>
     await this._transporter.send(Number('0x5a'), 3, 2, 0, Buffer.from(paymasterBuf));
     //  APDU 3 = account deployment data
     const accountDeployDataBuf = concatenateArrayBuffer(
-      txDetails.paymasterData.map((value: BigNumberish): Uint8Array => {
+      txDetails.accountDeploymentData.map((value: BigNumberish): Uint8Array => {
         const a = this.convertBnToLedger(value);
         return a;
       })
