@@ -1,3 +1,9 @@
+## [11.14.14](https://github.com/starknet-foundation/starknet.js/compare/v11.14.13...v11.14.14) (2026-12-28)
+
+### Bug Fixes
+
+- **signer:** wait for each calldata chunk in the Ledger signTxV3 ([fb3544b](https://github.com/starknet-foundation/starknet.js/commit/fb3544b8de0779384b231ee451119a0f0fbf6627))
+
 ## [11.14.13](https://github.com/starknet-foundation/starknet.js/compare/v11.14.12...v11.14.13) (2026-12-28)
 
 ### Bug Fixes
