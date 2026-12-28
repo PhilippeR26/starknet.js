@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-loop-func */
 /* eslint-disable no-await-in-loop */
 /* eslint no-underscore-dangle: ["error", { "allowAfterThis": true }] */
 
@@ -180,10 +179,9 @@ export class LedgerSigner231<Transport extends Record<any, any> = any>
     for (const call of calls) {
       const calldatas: Uint8Array[] = this.encodeCall(call);
       respSign = await this._transporter.send(Number('0x5a'), 3, 6, 0, Buffer.from(calldatas[0]));
-      if (calldatas.length > 1) {
-        calldatas.slice(1).forEach(async (part: Uint8Array) => {
-          respSign = await this._transporter.send(Number('0x5a'), 3, 6, 1, Buffer.from(part));
-        });
+      // eslint-disable-next-line no-restricted-syntax
+      for (const part of calldatas.slice(1)) {
+        respSign = await this._transporter.send(Number('0x5a'), 3, 6, 1, Buffer.from(part));
       }
     }
     return this.decodeSignatureLedger(respSign);

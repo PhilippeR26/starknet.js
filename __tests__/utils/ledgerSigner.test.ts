@@ -1,5 +1,11 @@
+/* eslint-disable max-classes-per-file */
 import Transport from '@ledgerhq/hw-transport';
-import { LedgerSigner231 as StarknetLedgerSigner231 } from '../../src';
+import {
+  constants,
+  LedgerSigner231 as StarknetLedgerSigner231,
+  RPC,
+  type V3InvocationsSignerDetails,
+} from '../../src';
 import {
   LedgerSigner,
   LedgerSigner111,
@@ -25,6 +31,45 @@ class FixedAnswerTransport extends Transport {
 
   async exchange(_apdu: Buffer): Promise<Buffer> {
     return this.answer;
+  }
+}
+
+/**
+ * A Ledger transport that answers the calls of an invoke V3 as the Starknet APP does
+ * (https://github.com/LedgerHQ/app-starknet/blob/develop/docs/apdu.md): an APDU is refused while
+ * the previous one is pending, and the signature comes only with the answer to the last APDU.
+ */
+class InvokeV3Transport extends Transport {
+  /** [P1, P2, number of felts] of each APDU that holds a part of a call */
+  readonly callApdus: number[][] = [];
+
+  constructor(
+    private readonly callP1: number,
+    private readonly nbCallApdus: number
+  ) {
+    super();
+  }
+
+  exchange(apdu: Buffer): Promise<Buffer> {
+    return this.exchangeAtomicImpl(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 1);
+      });
+      const [, , p1, p2, length] = apdu;
+      if (p1 === this.callP1) this.callApdus.push([p1, p2, length / 32]);
+      const isLast = this.callApdus.length === this.nbCallApdus;
+      // hash (32 bytes), signature length, r (32 bytes), s (32 bytes), v
+      const signed = [
+        ...Array(31).fill(0),
+        7,
+        65,
+        ...Array(31).fill(0),
+        8,
+        ...Array(31).fill(0),
+        9,
+      ];
+      return Buffer.from([...(isLast ? [...signed, 0] : []), 0x90, 0x00]);
+    }) as Promise<Buffer>;
   }
 }
 
@@ -106,5 +151,54 @@ describe('starknet/ledger', () => {
 
   test('getLedgerPathBuffer is getLedgerPathBuffer111, as in starknet', () => {
     expect(getLedgerPathBuffer).toBe(getLedgerPathBuffer111);
+  });
+
+  describe('signTxV3 with a call that needs several APDUs', () => {
+    const gas = { max_amount: 1n, max_price_per_unit: 1n };
+    const details: V3InvocationsSignerDetails = {
+      walletAddress: '0x1',
+      chainId: constants.StarknetChainId.SN_SEPOLIA,
+      cairoVersion: '1',
+      version: RPC.ETransactionVersion.V3,
+      nonce: 0,
+      tip: 0,
+      paymasterData: [],
+      accountDeploymentData: [],
+      nonceDataAvailabilityMode: 'L1',
+      feeDataAvailabilityMode: 'L1',
+      resourceBounds: { l1_gas: gas, l2_gas: gas, l1_data_gas: gas },
+    };
+    const call = {
+      contractAddress: '0x2',
+      entrypoint: 'swap',
+      calldata: Array.from({ length: 14 }, (_, i) => i),
+    };
+
+    test('LedgerSigner231 reads the signature in the answer to the last APDU', async () => {
+      // to + selector + size of calldata + 14 felts = 17 felts, 7 by APDU
+      const transport = new InvokeV3Transport(6, 3);
+      const { hash, signature } = await new LedgerSigner231(transport, 0).signTxV3(details, [call]);
+      expect(transport.callApdus).toEqual([
+        [6, 0, 7],
+        [6, 1, 7],
+        [6, 1, 3],
+      ]);
+      expect(hash).toBe(7n);
+      expect(signature).toMatchObject({ r: 8n, s: 9n });
+    });
+
+    test('LedgerSigner221 sends the parts of a call one after the other', async () => {
+      // to + selector + 14 felts = 16 felts, 7 by APDU, then an APDU that ends the call
+      const transport = new InvokeV3Transport(5, 4);
+      const { hash, signature } = await new LedgerSigner221(transport, 0).signTxV3(details, [call]);
+      expect(transport.callApdus).toEqual([
+        [5, 0, 7],
+        [5, 1, 7],
+        [5, 1, 2],
+        [5, 2, 0],
+      ]);
+      expect(hash).toBe(7n);
+      expect(signature).toMatchObject({ r: 8n, s: 9n });
+    });
   });
 });
