@@ -15,6 +15,7 @@ import {
   enumStrategy,
   structStrategy,
 } from '../../../src';
+import { CONTRACTS } from '../../config/fixtures';
 
 const POINT = {
   type: 'struct',
@@ -154,8 +155,13 @@ describe('CairoTypeCustomEnum class Unit Tests', () => {
   });
 
   describe('an option or a result as a variant', () => {
-    // these two are built here rather than through the strategy: the strategy is handed the enum's
-    // index, and an option or a result would read it as its own branch
+    test('should refuse a CairoOption for a variant with no value', () => {
+      const option = new CairoOption(CairoOptionVariant.Some, 5n);
+      expect(() => new CairoTypeCustomEnum(option, MY_ENUM, S, 0)).toThrow(
+        'The type () is not a Cairo option. Needs core::option::Option::<type>.'
+      );
+    });
+
     test('should take a CairoOption for an option variant', () => {
       const option = new CairoOption(CairoOptionVariant.Some, 5n);
       const custom = new CairoTypeCustomEnum(option, MY_ENUM, S, 3);
@@ -211,6 +217,79 @@ describe('CairoTypeCustomEnum class Unit Tests', () => {
         () => new CairoTypeCustomEnum(new CairoResult(CairoResultVariant.Ok, 5n), MY_ENUM, S)
       ).toThrow(
         '"variant" parameter is mandatory when creating a new Cairo custom enum from a CairoResult.'
+      );
+    });
+  });
+
+  describe('a variant that holds an option, a result or an enum', () => {
+    // the enum `Action` of __mocks__/cairo/cairo2210/enum_variant.cairo
+    const myCallData = new CallData(CONTRACTS.EnumVariant.sierra.abi);
+    const { Some, None } = CairoOptionVariant;
+    const { Ok, Err } = CairoResultVariant;
+
+    test('should send every level of an option of options', () => {
+      const none = new CairoCustomEnum({ NestedLimit: new CairoOption(None) });
+      expect(myCallData.compile('echo', [none])).toEqual(['3', '1']);
+
+      const someNone = new CairoCustomEnum({
+        NestedLimit: new CairoOption(Some, new CairoOption(None)),
+      });
+      expect(myCallData.compile('echo', [someNone])).toEqual(['3', '0', '1']);
+
+      const someSome = new CairoCustomEnum({
+        NestedLimit: new CairoOption(Some, new CairoOption(Some, 5)),
+      });
+      expect(myCallData.compile('echo', [someSome])).toEqual(['3', '0', '0', '5']);
+    });
+
+    test('should send every level of a result of results', () => {
+      const err = new CairoCustomEnum({ NestedReport: new CairoResult(Err, 5) });
+      expect(myCallData.compile('echo', [err])).toEqual(['4', '1', '5']);
+
+      const okErr = new CairoCustomEnum({
+        NestedReport: new CairoResult(Ok, new CairoResult(Err, 5)),
+      });
+      expect(myCallData.compile('echo', [okErr])).toEqual(['4', '0', '1', '5']);
+
+      const okOk = new CairoCustomEnum({
+        NestedReport: new CairoResult(Ok, new CairoResult(Ok, 5)),
+      });
+      expect(myCallData.compile('echo', [okOk])).toEqual(['4', '0', '0', '5']);
+    });
+
+    test('should send back unchanged a value read in a response', () => {
+      const action = myCallData.parse('echo', ['0x3', '0x0', '0x1']); // NestedLimit(Some(None))
+      expect(myCallData.compile('echo', [action])).toEqual(['3', '0', '1']);
+    });
+
+    test('should refuse an option with one level too many', () => {
+      // Limit is an Option<u8>, not an Option<Option<u8>>
+      const action = new CairoCustomEnum({ Limit: new CairoOption(Some, new CairoOption(None)) });
+      expect(() => myCallData.compile('echo', [action])).toThrow(
+        'Invalid input: objects are not supported'
+      );
+    });
+
+    test('should refuse a number for an option', () => {
+      const action = new CairoCustomEnum({ Limit: 5 });
+      expect(() => myCallData.compile('echo', [action])).toThrow(
+        '"variant" parameter is mandatory when creating a new Cairo option from a "CairoType" or raw data.'
+      );
+    });
+
+    test('should refuse a number for a result', () => {
+      // 5 alone does not say if it is Ok or Err
+      const action = new CairoCustomEnum({ Report: 5 });
+      expect(() => myCallData.compile('echo', [action])).toThrow(
+        '"variant" parameter is mandatory when creating a new Cairo Result from a Cairo Enum or raw data.'
+      );
+    });
+
+    test('should refuse a number for an enum', () => {
+      // 5 alone does not say if it is Low, Medium or High
+      const action = new CairoCustomEnum({ Level: 5 });
+      expect(() => myCallData.compile('echo', [action])).toThrow(
+        '"variant" parameter is mandatory when creating a new Cairo custom enum from a Cairo Enum or raw data.'
       );
     });
   });
