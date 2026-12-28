@@ -1,3 +1,9 @@
+## [11.14.15](https://github.com/starknet-foundation/starknet.js/compare/v11.14.14...v11.14.15) (2026-12-28)
+
+### Bug Fixes
+
+- **signer:** send accountDeploymentData to the Ledger in signTxV3 ([bba9303](https://github.com/starknet-foundation/starknet.js/commit/bba9303665f1801bd0249e351192791930affc5b))
+
 ## [11.14.14](https://github.com/starknet-foundation/starknet.js/compare/v11.14.13...v11.14.14) (2026-12-28)
 
 ### Bug Fixes
