@@ -859,6 +859,19 @@ describe('CairoByteArray Unit Tests', () => {
       expect(byteArray.pending_word_len.toBigInt()).toBe(0n);
       expect(byteArray.toApiRequest()).toEqual(['0', '0', '0']);
     });
+
+    test('should refuse a missing text', () => {
+      expect(() => CairoByteArray.fromText(undefined as any)).toThrow(
+        'Invalid text for CairoByteArray: expected a string, got undefined'
+      );
+    });
+
+    test('should refuse a number, which the constructor reads as a byte', () => {
+      expect(new CairoByteArray(5).toHexString()).toBe('0x05');
+      expect(() => CairoByteArray.fromText(5 as any)).toThrow(
+        'Invalid text for CairoByteArray: expected a string, got number'
+      );
+    });
   });
 
   describe('ByteArray components constructor', () => {

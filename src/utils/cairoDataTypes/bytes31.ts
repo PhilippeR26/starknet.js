@@ -152,8 +152,12 @@ export class CairoBytes31 {
    * The constructor reads a string the way calldata does — `'0x1a'` as a hexadecimal number,
    * `'12345'` as a decimal one — so a string spelling a number never reaches its UTF-8 branch.
    * Here there is no such ambiguity: the argument is text, and its UTF-8 bytes are the value.
+   *
+   * An empty text is valid. A value that is not a string is refused: without this check, a missing
+   * text (`undefined`) would be read as an empty one, with no error.
    * @param {string} text the text to encode, 31 bytes max once UTF-8 encoded
    * @returns {CairoBytes31} the text as a bytes31
+   * @throws {Error} when `text` is not a string, or is longer than 31 bytes
    * @example
    * ```typescript
    * const result = CairoBytes31.fromText('12345').toHexString();
@@ -161,6 +165,7 @@ export class CairoBytes31 {
    * ```
    */
   static fromText(text: string): CairoBytes31 {
+    assert(isString(text), `Invalid text for CairoBytes31: expected a string, got ${typeof text}`);
     return new CairoBytes31(utf8ToUint8Array(text));
   }
 

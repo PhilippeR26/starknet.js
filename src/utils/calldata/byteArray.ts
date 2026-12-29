@@ -3,7 +3,6 @@ import { CairoByteArray } from '../cairoDataTypes/byteArray';
 import { CairoBytes31 } from '../cairoDataTypes/bytes31';
 import { CairoFelt252 } from '../cairoDataTypes/felt';
 import { CairoUint32 } from '../cairoDataTypes/uint32';
-import { utf8ToUint8Array } from '../encode';
 import { toHex } from '../num';
 
 /**
@@ -34,6 +33,7 @@ export function stringFromByteArray(myByteArray: ByteArray): string {
  * convert a JS string to a Cairo ByteArray
  * @param targetString a JS string
  * @returns Cairo representation of a LongString
+ * @throws an error when `targetString` is not a string. An empty string gives an empty ByteArray.
  * @example
  * ```typescript
  * const myByteArray: ByteArray = byteArrayFromString("ABCDEFGHI");
@@ -47,7 +47,7 @@ export function stringFromByteArray(myByteArray: ByteArray): string {
  */
 export function byteArrayFromString(targetString: string): ByteArray {
   // the text is cut into words of 31 *bytes*, so a multi-byte character may straddle two words
-  const byteArray = new CairoByteArray(utf8ToUint8Array(targetString));
+  const byteArray = CairoByteArray.fromText(targetString);
   const pendingWordLen = Number(byteArray.pending_word_len.toBigInt());
 
   return {

@@ -289,8 +289,12 @@ export class CairoByteArray {
    * `'12345'` as a decimal number — because a ByteArray is a byte sequence, not Cairo's string
    * type, and spelling those bytes in hexadecimal is a legitimate way to fill one. Here there is
    * no such ambiguity: the argument is text, and its UTF-8 bytes are the value.
+   *
+   * An empty text gives an empty ByteArray. A value that is not a string is refused: without this
+   * check, a missing text (`undefined`) would also give an empty ByteArray, with no error.
    * @param {string} text the text to encode
    * @returns {CairoByteArray} the UTF-8 bytes of the text, cut into 31-byte words
+   * @throws {Error} when `text` is not a string
    * @example
    * ```typescript
    * const result = CairoByteArray.fromText('12345').toHexString();
@@ -300,6 +304,10 @@ export class CairoByteArray {
    * ```
    */
   static fromText(text: string): CairoByteArray {
+    assert(
+      isString(text),
+      `Invalid text for CairoByteArray: expected a string, got ${typeof text}`
+    );
     return new CairoByteArray(utf8ToUint8Array(text));
   }
 

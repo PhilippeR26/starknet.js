@@ -450,6 +450,18 @@ describe('CairoBytes31 class Unit Tests', () => {
         'Data is too long: 32 bytes (max 31 bytes)'
       );
     });
+
+    test('should read an empty text as 0x0', () => {
+      // a bytes31 has no length: an empty text and a zero byte are the same value
+      expect(CairoBytes31.fromText('').toHexString()).toBe('0x0');
+    });
+
+    test('should refuse a missing text', () => {
+      // without this check, a forgotten text would become the value 0
+      expect(() => CairoBytes31.fromText(undefined as any)).toThrow(
+        'Invalid text for CairoBytes31: expected a string, got undefined'
+      );
+    });
   });
 
   describe('constructor from an existing CairoBytes31', () => {
