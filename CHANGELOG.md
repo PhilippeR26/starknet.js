@@ -1,3 +1,9 @@
+## [11.14.16](https://github.com/starknet-foundation/starknet.js/compare/v11.14.15...v11.14.16) (2026-12-29)
+
+### Bug Fixes
+
+- **hash:** accept a function name as selector in getL2MessageHash ([98632c2](https://github.com/starknet-foundation/starknet.js/commit/98632c27ec1ae6bea58b2c1cab9c683227e0f760))
+
 ## [11.14.15](https://github.com/starknet-foundation/starknet.js/compare/v11.14.14...v11.14.15) (2026-12-28)
 
 ### Bug Fixes
