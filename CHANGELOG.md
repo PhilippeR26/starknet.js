@@ -1,3 +1,9 @@
+## [11.14.18](https://github.com/starknet-foundation/starknet.js/compare/v11.14.17...v11.14.18) (2026-12-29)
+
+### Bug Fixes
+
+- **calldata:** refuse a value that is not a string in byteArrayFromString and fromText ([eaceab6](https://github.com/starknet-foundation/starknet.js/commit/eaceab6b194d0b931b1d74d0561dc5572ce1f1ed))
+
 ## [11.14.17](https://github.com/starknet-foundation/starknet.js/compare/v11.14.16...v11.14.17) (2026-12-29)
 
 ### Bug Fixes
