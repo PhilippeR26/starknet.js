@@ -127,12 +127,12 @@ export function solidityUint256PackedKeccak256(params: BigNumberish[]): string {
 
 /**
  * Calculate the message hash related by a message L1->L2
- * @param {BigNumberish} l1FromAddress L1 account address that paid the message.
+ * @param {BigNumberish} l1FromAddress The L1 address that called `sendMessageToL2`. It is usually a contract, not the account that paid the message.
  * @param {BigNumberish} l2ToAddress L2 contract address to execute.
  * @param {string | BigNumberish} l2Selector can be a function name ("bridge_withdraw") or a number (BigNumberish).
  * @param {RawCalldata} l2Calldata an array of BigNumberish of the raw parameters passed to the above function.
- * @param {BigNumberish} l1Nonce The nonce of the L1 account.
- * @returns {string} hex-string of the L2 transaction hash
+ * @param {BigNumberish} l1Nonce The nonce of the message, set by the Starknet core contract. It is in the `LogMessageToL2` event of the L1 transaction. It is not the nonce of the L1 account.
+ * @returns {string} hex-string of the message hash.
  * @example
  * ```typescript
  * const l1FromAddress = "0x0000000000000000000000008453fc6cd1bcfe8d4dfc069c400b433054d47bdc";
