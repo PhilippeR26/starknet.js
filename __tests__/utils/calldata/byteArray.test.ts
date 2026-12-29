@@ -55,4 +55,26 @@ describe('byteArrayFromString', () => {
     const text = 'é'.repeat(20);
     expect(stringFromByteArray(byteArrayFromString(text))).toEqual(text);
   });
+
+  test('should give an empty byte array for an empty string', () => {
+    expect(byteArrayFromString('')).toEqual({
+      data: [],
+      pending_word: '0x00',
+      pending_word_len: 0,
+    });
+  });
+
+  test('should refuse a missing text', () => {
+    // without this check, a forgotten value would be sent as an empty text
+    expect(() => byteArrayFromString(undefined as any)).toThrow(
+      'Invalid text for CairoByteArray: expected a string, got undefined'
+    );
+  });
+
+  test('should refuse a byte array that is already converted', () => {
+    const byteArray = byteArrayFromString('ABC');
+    expect(() => byteArrayFromString(byteArray as any)).toThrow(
+      'Invalid text for CairoByteArray: expected a string, got object'
+    );
+  });
 });
