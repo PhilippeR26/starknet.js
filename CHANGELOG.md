@@ -1,3 +1,9 @@
+## [11.14.17](https://github.com/starknet-foundation/starknet.js/compare/v11.14.16...v11.14.17) (2026-12-29)
+
+### Bug Fixes
+
+- **typed-data:** refuse a non-string value for a `string` field ([a253d04](https://github.com/starknet-foundation/starknet.js/commit/a253d0446283ed2159a5b86d3a4c1a2e00eec9f1))
+
 ## [11.14.16](https://github.com/starknet-foundation/starknet.js/compare/v11.14.15...v11.14.16) (2026-12-29)
 
 ### Bug Fixes
