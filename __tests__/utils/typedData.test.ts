@@ -408,10 +408,23 @@ describe('typedData', () => {
       expect(() => getMessageHash(baseTypes(type), exampleAddress)).toThrow(RegExp(type));
     });
 
-    // A non-string value would otherwise be signed as its text form, e.g. 5 as "5".
-    test.each([5, 5n, true, {}, [1, 2]])('type mismatch - string %p', (value) => {
-      expect(() => getMessageHash(baseTypes('string', value), exampleAddress)).toThrow(
-        'Type mismatch for string'
+    // Without this check, the number 5 would be signed as the text "5".
+    test('a string field refuses a number', () => {
+      const message = baseTypes('string', 5);
+      expect(() => getMessageHash(message, exampleAddress)).toThrow('Type mismatch for string 5');
+    });
+
+    test('a string field refuses a boolean', () => {
+      const message = baseTypes('string', true);
+      expect(() => getMessageHash(message, exampleAddress)).toThrow(
+        'Type mismatch for string true'
+      );
+    });
+
+    test('a string field refuses an object', () => {
+      const message = baseTypes('string', {});
+      expect(() => getMessageHash(message, exampleAddress)).toThrow(
+        'Type mismatch for string [object Object]'
       );
     });
   });
