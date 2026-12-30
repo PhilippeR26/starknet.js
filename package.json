@@ -1,6 +1,6 @@
 {
   "name": "starknet",
-  "version": "11.14.18",
+  "version": "11.14.19",
   "description": "JavaScript library for Starknet",
   "license": "MIT",
   "repository": {

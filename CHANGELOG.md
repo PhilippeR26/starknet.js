@@ -1,3 +1,9 @@
+## [11.14.19](https://github.com/starknet-foundation/starknet.js/compare/v11.14.18...v11.14.19) (2026-12-30)
+
+### Bug Fixes
+
+- **account:** keep a SNIP-9 nonce of 0, and report a node failure in supportsInterface ([da8d7ca](https://github.com/starknet-foundation/starknet.js/commit/da8d7ca5cccccce46cbd74ad8c2d203646db2ae4))
+
 ## [11.14.18](https://github.com/starknet-foundation/starknet.js/compare/v11.14.17...v11.14.18) (2026-12-29)
 
 ### Bug Fixes
