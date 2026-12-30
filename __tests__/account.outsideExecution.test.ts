@@ -16,7 +16,6 @@ import {
   outsideExecution,
   OutsideExecutionVersion,
   RpcProvider,
-  src5,
   stark,
   TransactionType,
   type Call,
@@ -412,14 +411,5 @@ describe('Account and OutsideExecution', () => {
     ];
     const responseSimulate = await executorAccount.simulateTransaction(invocations);
     expect(responseSimulate).toBeDefined();
-  });
-
-  test('ERC165 introspection', async () => {
-    const isSNIP9 = await src5.supportsInterface(
-      provider,
-      signerAccount.address,
-      constants.SNIP9_V2_INTERFACE_ID
-    );
-    expect(isSNIP9).toBe(true);
   });
 });

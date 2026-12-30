@@ -59,7 +59,7 @@ import { ETransactionType } from '../types/api';
 import { CallData } from '../utils/calldata';
 import { extractContractHashes, isSierra } from '../utils/contract';
 import { calculateContractAddressFromHash, computeContractClassHash } from '../utils/hash';
-import { isHex, toBigInt, toHex } from '../utils/num';
+import { isBigNumberish, isHex, toBigInt, toHex } from '../utils/num';
 import {
   buildExecuteFromOutsideCall,
   getOutsideCall,
@@ -705,12 +705,16 @@ export class Account implements AccountInterface {
   }
 
   /**
-   * Verify if an account is compatible with SNIP-9 outside execution, and with which version of this standard.
-   * @returns {OutsideExecutionVersion} Not compatible, V1, V2.
+   * Ask the account which version of SNIP-9 (outside execution) it supports.
+   * @returns {Promise<OutsideExecutionVersion>} `V2`, `V1`, or `UNSUPPORTED` if the account does not
+   * support SNIP-9.
+   * @throws {Error} the error of the node, for example when the node cannot be reached.
    * @example
    * ```typescript
-   * const result = myAccount.getSnip9Version();
-   * // result = "V1"
+   * const version = await myAccount.getSnip9Version();
+   * // version = '2'
+   * const isCompatible = version !== OutsideExecutionVersion.UNSUPPORTED;
+   * // isCompatible = true
    * ```
    */
   public async getSnip9Version(): Promise<OutsideExecutionVersion> {
@@ -807,10 +811,15 @@ export class Account implements AccountInterface {
     const codedCaller: string = isHex(options.caller) ? options.caller : OutsideExecutionCallerAny;
     const myCalls: Call[] = [calls].flat();
     const supportedVersion = version ?? (await this.getSnip9Version());
-    if (!supportedVersion) {
+    if (supportedVersion === OutsideExecutionVersion.UNSUPPORTED) {
       throw new Error('This account is not handling outside transactions.');
     }
-    const myNonce = nonce ? toHex(nonce) : await this.getSnip9Nonce();
+    const givenOrRandomNonce = nonce ?? (await this.getSnip9Nonce());
+    assert(
+      isBigNumberish(givenOrRandomNonce),
+      'the SNIP-9 nonce must be a number or a numeric string'
+    );
+    const myNonce = toHex(givenOrRandomNonce);
     const message = getTypedData(
       await this.provider.getChainId(),
       {
