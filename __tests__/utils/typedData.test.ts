@@ -830,6 +830,15 @@ describe('typedData', () => {
       expect(() => getMessageHash(message, exampleAddress)).toThrow(overBudget);
     });
 
+    test('refuses a number in an array, written with more digits than the budget allows', () => {
+      const amount = ['9'.repeat(31 * (TYPED_DATA_MAX_HASHED_FELTS + 3))];
+      const message = messageOf({ Example: [{ name: 'amount', type: 'felt' }] }, 'Example', {
+        amount,
+      });
+
+      expect(() => getMessageHash(message, exampleAddress)).toThrow(overBudget);
+    });
+
     test('counts a felt written in hex as one felt', () => {
       // A felt in hex has 66 characters. At 3 felts each, this message would be refused.
       const hexFelt = `0x${'0'.repeat(63)}1`;
