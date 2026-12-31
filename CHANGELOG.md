@@ -1,3 +1,9 @@
+## [11.14.20](https://github.com/starknet-foundation/starknet.js/compare/v11.14.19...v11.14.20) (2026-12-31)
+
+### Bug Fixes
+
+- **typedData:** count the text held in an array in the budget of a hash ([e91ac7e](https://github.com/starknet-foundation/starknet.js/commit/e91ac7ee14d9546530426dba683706d504bebb57))
+
 ## [11.14.19](https://github.com/starknet-foundation/starknet.js/compare/v11.14.18...v11.14.19) (2026-12-30)
 
 ### Bug Fixes
