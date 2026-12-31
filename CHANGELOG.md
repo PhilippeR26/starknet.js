@@ -1,3 +1,9 @@
+## [11.14.21](https://github.com/starknet-foundation/starknet.js/compare/v11.14.20...v11.14.21) (2026-12-31)
+
+### Bug Fixes
+
+- **channel:** start a WebSocket subscription from block 0, and send no block for a tx status ([284b926](https://github.com/starknet-foundation/starknet.js/commit/284b926a3ffd59e27049497977142cee9b9fc3e1))
+
 ## [11.14.20](https://github.com/starknet-foundation/starknet.js/compare/v11.14.19...v11.14.20) (2026-12-31)
 
 ### Bug Fixes
