@@ -507,6 +507,11 @@ export function encodeValue(
       return [type, revisionConfiguration[revision].hashMethod(hashes)];
     }
 
+    // A basic type reads an array as the text that it holds: ['5'] is read like '5'.
+    if (Array.isArray(data) && type !== 'merkletree') {
+      spend(Math.ceil(String(data).length / TEXT_TO_FELT_MAX_LEN));
+    }
+
     switch (type) {
       case 'enum': {
         if (revision === Revision.ACTIVE) {
