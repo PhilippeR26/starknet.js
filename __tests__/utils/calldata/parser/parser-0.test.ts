@@ -1,5 +1,6 @@
 // Cairo 0 specific: when Cairo 0 support is dropped, remove this file.
-import { AbiParser0, cairoTypeStrategy, fastParsingStrategy } from '../../../../src';
+import accountAbi from '../../../../__mocks__/cairo/myAccountAbstraction/myAccountAbstraction_abi.json';
+import { AbiParser0, CallData, cairoTypeStrategy, fastParsingStrategy } from '../../../../src';
 import { getFunctionAbi } from '../../../factories/abi';
 
 /** A Cairo 0 abi: its types carry no `::`, which is what sends it to this parser. */
@@ -56,6 +57,22 @@ describe('AbiParser0', () => {
           r_len: 3n,
         } as any)
       ).toEqual([1n, 2n, 3n]);
+    });
+  });
+
+  // `__execute__` of this account returns an array, declared as two outputs: `response_len`, then
+  // `response`
+  describe('CallData.parse of an array', () => {
+    test('should return an array with items, without its length', () => {
+      const myCallData = new CallData(accountAbi);
+      const result = myCallData.parse('__execute__', ['0x2', '0x5', '0x6']);
+      expect(result).toEqual({ response: [5n, 6n] });
+    });
+
+    test('should return an empty array, without its length', () => {
+      const myCallData = new CallData(accountAbi);
+      const result = myCallData.parse('__execute__', ['0x0']);
+      expect(result).toEqual({ response: [] });
     });
   });
 });

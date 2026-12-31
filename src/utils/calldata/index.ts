@@ -23,7 +23,7 @@ import { getSelectorFromName } from '../hash/selector';
 import { isLongText } from '../shortString';
 import { byteArrayFromString } from './byteArray';
 import { getAbiEnum, getAbiStruct } from './calldataUtils';
-import { felt, isCairo1Type, isLen } from './cairo';
+import { felt, isCairo1Type, isLen, isTypeArray } from './cairo';
 import {
   CairoCustomEnum,
   CairoOption,
@@ -329,7 +329,7 @@ export class CallData {
       acc[propName] = this.parser.parseResponse(responseIterator, output, acc);
       // Cairo 0 specific: when Cairo 0 support is dropped, remove this test. A Cairo 0 array comes
       // with its length as a separate output, `a_len`, dropped here once the array is read.
-      if (acc[propName] && acc[`${propName}_len`]) {
+      if (isTypeArray(output.type)) {
         delete acc[`${propName}_len`];
       }
       return acc;
