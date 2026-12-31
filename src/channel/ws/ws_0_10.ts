@@ -40,6 +40,7 @@ export interface SubscribeEventsParams {
 
 export interface SubscribeTransactionStatusParams {
   transactionHash: BigNumberish;
+  /** @deprecated Ignored: the RPC spec has no block for this subscription. Will be removed in v12. */
   blockIdentifier?: SubscriptionBlockIdentifier;
 }
 

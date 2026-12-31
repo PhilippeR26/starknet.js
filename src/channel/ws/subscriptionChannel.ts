@@ -193,7 +193,10 @@ export class SubscriptionChannel {
   ): Promise<SubscriptionNewHeadsEvent> {
     const method = 'starknet_subscribeNewHeads';
     const rpcParams = {
-      block_id: params.blockIdentifier ? new Block(params.blockIdentifier).identifier : undefined,
+      block_id:
+        params.blockIdentifier === undefined
+          ? undefined
+          : new Block(params.blockIdentifier).identifier,
     };
     return this.openSubscription(method, rpcParams);
   }
@@ -225,7 +228,10 @@ export class SubscriptionChannel {
     const rpcParams = {
       from_address,
       keys: params.keys,
-      block_id: params.blockIdentifier ? new Block(params.blockIdentifier).identifier : undefined,
+      block_id:
+        params.blockIdentifier === undefined
+          ? undefined
+          : new Block(params.blockIdentifier).identifier,
       finality_status: params.finalityStatus,
     };
     return this.openSubscription(method, rpcParams);
@@ -233,7 +239,7 @@ export class SubscriptionChannel {
 
   /**
    * Subscribes to status updates for a specific transaction.
-   * @param params - The `transactionHash` to follow, and optionally the block to start from.
+   * @param params - The `transactionHash` to follow.
    * @returns A `Subscription` delivering the transaction's current status, then every change.
    * @example
    * ```typescript
@@ -247,7 +253,6 @@ export class SubscriptionChannel {
     const method = 'starknet_subscribeTransactionStatus';
     const rpcParams = {
       transaction_hash: toHex(params.transactionHash),
-      block_id: params.blockIdentifier ? new Block(params.blockIdentifier).identifier : undefined,
     };
     return this.openSubscription(method, rpcParams);
   }

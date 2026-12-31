@@ -171,6 +171,50 @@ describe('UNIT TEST: SubscriptionChannel core', () => {
   });
 });
 
+describe('UNIT TEST: SubscriptionChannel starting block', () => {
+  test('subscribeNewHeads sends block 0', async () => {
+    const { mock, channel, transport } = openChannel();
+
+    const pending = channel.subscribeNewHeads({ blockIdentifier: 0 });
+    await Promise.resolve();
+    answerLast(mock, '42');
+    await pending;
+
+    expect(mock.last.sentBodies[0].params).toEqual({ block_id: { block_number: 0 } });
+    channel.close();
+    transport.close();
+  });
+
+  test('subscribeEvents sends block 0', async () => {
+    const { mock, channel, transport } = openChannel();
+
+    const pending = channel.subscribeEvents({ blockIdentifier: 0 });
+    await Promise.resolve();
+    answerLast(mock, '42');
+    await pending;
+
+    expect(mock.last.sentBodies[0].params).toEqual({ block_id: { block_number: 0 } });
+    channel.close();
+    transport.close();
+  });
+
+  test('subscribeTransactionStatus sends no block, because the RPC spec has none', async () => {
+    const { mock, channel, transport } = openChannel();
+
+    const pending = channel.subscribeTransactionStatus({
+      transactionHash: '0x123',
+      blockIdentifier: 5,
+    });
+    await Promise.resolve();
+    answerLast(mock, '42');
+    await pending;
+
+    expect(mock.last.sentBodies[0].params).toEqual({ transaction_hash: '0x123' });
+    channel.close();
+    transport.close();
+  });
+});
+
 describe('UNIT TEST: SubscriptionChannel restoration', () => {
   const wait = (ms: number) =>
     new Promise((resolve) => {
