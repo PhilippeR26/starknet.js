@@ -83,12 +83,13 @@ export type ContractOptions = {
 
 export type ExecuteOptions = Pick<CommonContractOptions, 'parseRequest'> & {
   /**
-   * Used when invoking with only provider
+   * Used only when the contract has a provider and no account. An account signs by itself, and
+   * ignores this field.
+   * @deprecated `invoke` without an account will be refused in v12, and this field will be removed.
+   * Use an `Account`. To send a transaction that is already signed, use `provider.invokeSignedTx()`.
    */
   signature?: Signature;
-  /**
-   * Deployer contract salt
-   */
+  /** @deprecated Ignored: `invoke` deploys no contract. Will be removed in v12. */
   salt?: string;
   paymasterDetails?: PaymasterDetails;
   maxFeeInGasToken?: BigNumberish;

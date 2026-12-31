@@ -50,8 +50,8 @@ instead of quietly encoding a different one.
 
 [Part 2](#part-2--deprecations) covers the deprecations: `stark.randomAddress()`,
 `num.tryToBigInt()`, `Provider`, `WalletAccount` with the `wallet` namespace, the Ledger signers
-imported from `starknet`, and the three fee estimates of `RpcProvider` for a single transaction.
-None of them breaks existing code.
+imported from `starknet`, `Contract.invoke()` without an account, and the three fee estimates of
+`RpcProvider` for a single transaction. None of them breaks existing code.
 
 ### What did not change
 
@@ -735,6 +735,27 @@ This applies to `LedgerSigner111`, `LedgerSigner221`, `LedgerSigner231`, `getLed
 
 In `starknet/ledger`, the aliases `LedgerSigner` and `getLedgerPathBuffer` are deprecated: they are
 other names of `LedgerSigner111` and `getLedgerPathBuffer111`, so use these names instead.
+
+### `Contract.invoke()` without an account
+
+`invoke()` sends a transaction, so the contract needs an `Account`. With only a provider, `invoke()`
+still tries to send one, but no account pays for it. This use is deprecated: a warning is logged,
+and v12 will refuse it.
+
+```typescript
+const myContract = new Contract({ abi, address, providerOrAccount: myAccount }); // ✅ was myProvider
+await myContract.invoke('transfer', [recipient, amount]);
+```
+
+To send a transaction that is already signed, a provider is enough:
+
+```typescript
+const signedTx = await myAccount.getSignedTransaction(myCall);
+await myProvider.invokeSignedTx(signedTx);
+```
+
+Two options of `invoke()` and `withOptions()` are deprecated too, and will be removed in v12:
+`signature`, used only without an account, and `salt`, which has no effect.
 
 ### Fee estimates for a single transaction
 

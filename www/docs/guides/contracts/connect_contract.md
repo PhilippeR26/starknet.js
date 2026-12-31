@@ -173,14 +173,11 @@ const result = await myContract
     parseRequest: true, // Parse and validate input arguments
     parseResponse: true, // Parse response into structured data
 
-    // Transaction details (for writes)
-    nonce: '0x1',
-
-    // Resource bounds of the transaction
+    // Transaction details (for writes): resource bounds of the transaction
     resourceBounds: {
-      l1_gas: { max_amount: '0x186a0', max_price_per_unit: '0x1' },
-      l2_gas: { max_amount: '0x186a0', max_price_per_unit: '0x1' },
-      l1_data_gas: { max_amount: '0x186a0', max_price_per_unit: '0x1' },
+      l1_gas: { max_amount: 100_000n, max_price_per_unit: 1n },
+      l2_gas: { max_amount: 100_000n, max_price_per_unit: 1n },
+      l1_data_gas: { max_amount: 100_000n, max_price_per_unit: 1n },
     },
   })
   .myFunction(arg1, arg2);
@@ -214,9 +211,9 @@ const tx = await myContract
   .withOptions({
     version: '0x3',
     resourceBounds: {
-      l1_gas: { max_amount: '0x186a0', max_price_per_unit: '0x1' },
-      l2_gas: { max_amount: '0x186a0', max_price_per_unit: '0x1' },
-      l1_data_gas: { max_amount: '0x186a0', max_price_per_unit: '0x1' },
+      l1_gas: { max_amount: 100_000n, max_price_per_unit: 1n },
+      l2_gas: { max_amount: 100_000n, max_price_per_unit: 1n },
+      l1_data_gas: { max_amount: 100_000n, max_price_per_unit: 1n },
     },
   })
   .transfer(recipient, amount);
