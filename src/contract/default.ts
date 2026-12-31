@@ -416,7 +416,10 @@ export class Contract implements ContractInterface {
 
     if (!restInvokeOptions.nonce)
       throw new Error(`Manual nonce is required when invoking a function without an account`);
-    logger.warn(`Invoking ${method} without an account.`);
+    logger.warn(
+      `Invoking ${method} without an account is deprecated, and will be refused in v12. ` +
+        'Use an Account, or provider.invokeSignedTx() for a transaction that is already signed.'
+    );
 
     const provider = await this.ensureProvider();
     return provider.invokeFunction(
